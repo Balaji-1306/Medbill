@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: medbill-ai
+    env: node
+    plan: free
+    buildCommand: ""
+    startCommand: "npm start"
+    disk:
+      name: medbill-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: OPENAI_MODEL
+        value: gpt-5.4-mini
+      - key: SESSION_HOURS
+        value: 12
+      - key: DATA_DIR
+        value: /var/data
+      - key: NODE_ENV
+        value: production
+      - key: INITIAL_ADMIN_EMAIL
+        value: admin@medbill.local
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false

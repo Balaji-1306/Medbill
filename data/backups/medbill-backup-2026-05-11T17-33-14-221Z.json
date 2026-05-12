@@ -1,0 +1,87 @@
+{
+  "exportedAt": "2026-05-11T17:33:14.221Z",
+  "source": "script",
+  "cases": [],
+  "users": [
+    {
+      "id": "9f890e9b-bea7-42d3-8a1a-c0cde5344284",
+      "name": "Admin User",
+      "email": "admin@medbill.local",
+      "role": "Admin",
+      "team": "Operations",
+      "company": "Corporate",
+      "status": "Active",
+      "passwordHash": "c4075c785f16ce6c452dd11678a675f5:635a89e6039ef4ce1089a052038e8df4d5d75a742e03a2ead29f627579761106",
+      "createdAt": "2026-05-11T17:01:11.327Z",
+      "updatedAt": "2026-05-11T17:17:04.862Z"
+    },
+    {
+      "company": "Corporate",
+      "id": "907933dd-d273-48b1-82e5-b27739d1fd49",
+      "name": "Billing Specialist",
+      "email": "billing@medbill.local",
+      "role": "Billing User",
+      "team": "Denials",
+      "status": "Active",
+      "passwordHash": "9d7f5592f796ed280ac6418472a667d6:94f28cc66c85bdd8136cfbba84c163b69feb7c35e5d6488ba380a0f88c190d95",
+      "createdAt": "2026-05-11T17:01:11.411Z",
+      "updatedAt": "2026-05-11T17:01:11.411Z"
+    }
+  ],
+  "companies": [
+    {
+      "id": "0f182c84-fc9b-4f5a-a58c-0ccd58e00ed0",
+      "name": "Corporate",
+      "contact": "Admin User",
+      "email": "",
+      "phone": "",
+      "team": "Operations",
+      "status": "Active",
+      "createdAt": "2026-05-11T17:22:07.709Z",
+      "updatedAt": "2026-05-11T17:22:07.709Z"
+    }
+  ],
+  "payer_rules": [],
+  "contact_requests": [],
+  "audit_log": [
+    {
+      "id": "325e4b5c-5a23-4058-9df1-394f26c66d7a",
+      "at": "2026-05-11T17:33:04.777Z",
+      "actorId": "9f890e9b-bea7-42d3-8a1a-c0cde5344284",
+      "actorName": "Admin User",
+      "actorEmail": "admin@medbill.local",
+      "actorRole": "Admin",
+      "company": "Corporate",
+      "action": "cleanup",
+      "targetType": "uploads",
+      "targetId": "data/uploads",
+      "detail": "Removed 0 orphan upload(s)"
+    },
+    {
+      "id": "e8e7cada-851b-4b88-aafb-30a4bcbff26a",
+      "at": "2026-05-11T17:33:04.723Z",
+      "actorId": "9f890e9b-bea7-42d3-8a1a-c0cde5344284",
+      "actorName": "Admin User",
+      "actorEmail": "admin@medbill.local",
+      "actorRole": "Admin",
+      "company": "Corporate",
+      "action": "login",
+      "targetType": "auth",
+      "targetId": "9f890e9b-bea7-42d3-8a1a-c0cde5344284",
+      "detail": "User signed in"
+    },
+    {
+      "id": "9516e182-4d11-431a-8da8-9d8da19ea53f",
+      "at": "2026-05-11T17:29:19.141Z",
+      "actorId": "9f890e9b-bea7-42d3-8a1a-c0cde5344284",
+      "actorName": "Admin User",
+      "actorEmail": "admin@medbill.local",
+      "actorRole": "Admin",
+      "company": "Corporate",
+      "action": "login",
+      "targetType": "auth",
+      "targetId": "9f890e9b-bea7-42d3-8a1a-c0cde5344284",
+      "detail": "User signed in"
+    }
+  ]
+}

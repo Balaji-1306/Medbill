@@ -1,0 +1,28 @@
+[
+  {
+    "id": "9f890e9b-bea7-42d3-8a1a-c0cde5344284",
+    "name": "Admin User",
+    "email": "admin@medbill.local",
+    "role": "Admin",
+    "team": "Operations",
+    "company": "Corporate",
+    "status": "Active",
+    "passwordHash": "c4075c785f16ce6c452dd11678a675f5:635a89e6039ef4ce1089a052038e8df4d5d75a742e03a2ead29f627579761106",
+    "mustChangePassword": false,
+    "createdAt": "2026-05-11T17:01:11.327Z",
+    "updatedAt": "2026-05-11T17:17:04.862Z"
+  },
+  {
+    "id": "907933dd-d273-48b1-82e5-b27739d1fd49",
+    "name": "Billing Specialist",
+    "email": "billing@medbill.local",
+    "role": "Billing User",
+    "team": "Denials",
+    "company": "Corporate",
+    "status": "Active",
+    "passwordHash": "9d7f5592f796ed280ac6418472a667d6:94f28cc66c85bdd8136cfbba84c163b69feb7c35e5d6488ba380a0f88c190d95",
+    "mustChangePassword": false,
+    "createdAt": "2026-05-11T17:01:11.411Z",
+    "updatedAt": "2026-05-11T17:01:11.411Z"
+  }
+]

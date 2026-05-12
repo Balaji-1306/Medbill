@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MedBill AI Assistant</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+    <div class="modal-backdrop" id="confirmModal" hidden>
+      <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <h2 id="confirmTitle">Confirm action</h2>
+        <p id="confirmMessage">Continue?</p>
+        <div class="decision-actions">
+          <button class="secondary-button" type="button" id="confirmCancel">Cancel</button>
+          <button class="primary-button" type="button" id="confirmAccept">Confirm</button>
+        </div>
+      </section>
+    </div>
+    <section class="login-screen" id="loginScreen" aria-label="Sign in">
+      <form class="login-card" id="loginForm">
+        <div class="brand login-brand">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <div>
+            <strong>MedBill AI</strong>
+            <span>Corporate workspace</span>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Secure access</p>
+          <h1>Sign in to your billing workspace.</h1>
+        </div>
+        <label>
+          Email
+          <input id="loginEmail" name="email" type="email" required autocomplete="username" />
+        </label>
+        <label>
+          Password
+          <input id="loginPassword" name="password" type="password" required autocomplete="current-password" />
+        </label>
+        <button class="primary-button" type="submit">Sign in</button>
+        <p class="form-message" id="loginMessage" role="status"></p>
+      </form>
+    </section>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Workspace navigation">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <div>
+            <strong>MedBill AI</strong>
+            <span>Billing review</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Primary">
+          <button class="nav-item app-nav active" type="button" data-view="dashboard">
+            <span aria-hidden="true">D</span>
+            Dashboard
+          </button>
+          <button class="nav-item app-nav" type="button" data-view="cases">
+            <span aria-hidden="true">K</span>
+            Cases
+          </button>
+          <button class="nav-item app-nav" type="button" data-view="caseSearch">
+            <span aria-hidden="true">Q</span>
+            Case Search
+          </button>
+          <button class="nav-item app-nav" type="button" data-view="users">
+            <span aria-hidden="true">U</span>
+            Users
+          </button>
+          <button class="nav-item app-nav" type="button" data-view="companies">
+            <span aria-hidden="true">B</span>
+            Companies
+          </button>
+          <button class="nav-item app-nav" type="button" data-view="reports">
+            <span aria-hidden="true">R</span>
+            Reports
+          </button>
+          <button class="nav-item app-nav" type="button" data-view="settings">
+            <span aria-hidden="true">G</span>
+            Settings
+          </button>
+          <button class="nav-item app-nav" type="button" data-view="payerRules">
+            <span aria-hidden="true">P</span>
+            Payer Rules
+          </button>
+          <button class="nav-item app-nav" type="button" data-view="help">
+            <span aria-hidden="true">?</span>
+            Help
+          </button>
+          <button class="nav-item app-nav" type="button" data-view="contact">
+            <span aria-hidden="true">@</span>
+            Contact
+          </button>
+        </nav>
+
+        <nav class="nav-list mode-list" aria-label="Review type">
+          <button class="nav-item active" type="button" data-mode="denial">
+            <span aria-hidden="true">!</span>
+            Denial review
+          </button>
+          <button class="nav-item" type="button" data-mode="claim">
+            <span aria-hidden="true">C</span>
+            Claim scrub
+          </button>
+          <button class="nav-item" type="button" data-mode="appeal">
+            <span aria-hidden="true">A</span>
+            Appeal draft
+          </button>
+          <button class="nav-item" type="button" data-mode="coding">
+            <span aria-hidden="true">K</span>
+            Coding audit
+          </button>
+          <button class="nav-item" type="button" data-mode="auth">
+            <span aria-hidden="true">U</span>
+            Prior auth
+          </button>
+          <button class="nav-item" type="button" data-mode="eligibility">
+            <span aria-hidden="true">E</span>
+            Eligibility
+          </button>
+          <button class="nav-item" type="button" data-mode="payment">
+            <span aria-hidden="true">$</span>
+            Payment posting
+          </button>
+          <button class="nav-item" type="button" data-mode="underpayment">
+            <span aria-hidden="true">%</span>
+            Underpayment
+          </button>
+          <button class="nav-item" type="button" data-mode="patient">
+            <span aria-hidden="true">P</span>
+            Patient billing
+          </button>
+          <button class="nav-item" type="button" data-mode="credentialing">
+            <span aria-hidden="true">V</span>
+            Credentialing
+          </button>
+        </nav>
+
+        <div class="sidebar-note">
+          <strong>Human review required</strong>
+          <p>Suggestions are decision support, not medical, legal, or payer policy advice.</p>
+        </div>
+
+        <section class="case-history" aria-label="Recent cases">
+          <div class="history-heading">
+            <strong>Recent cases</strong>
+            <button type="button" id="clearHistory">Clear</button>
+          </div>
+          <div class="history-list" id="historyList">
+            <p>No saved reviews yet.</p>
+          </div>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <section class="global-banner" id="globalBanner" role="status" hidden></section>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">AI tool for medical billing teams</p>
+            <h1>Review denials, scrub claims, and draft next actions.</h1>
+          </div>
+          <div class="topbar-actions">
+            <div class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="currentUserLabel">Signed out</span>
+            </div>
+            <button class="secondary-button small-button" type="button" id="logoutButton">Logout</button>
+          </div>
+        </header>
+
+        <section class="metrics-strip" aria-label="Workspace summary">
+          <div class="metric">
+            <span id="metricSaved">0</span>
+            <small>saved cases</small>
+          </div>
+          <div class="metric">
+            <span id="metricHighRisk">0</span>
+            <small>high priority</small>
+          </div>
+          <div class="metric">
+            <span id="metricValue">$0</span>
+            <small>claim value</small>
+          </div>
+          <div class="metric">
+            <span id="metricNew">0</span>
+            <small>new</small>
+          </div>
+          <div class="metric">
+            <span id="metricReview">0</span>
+            <small>in review</small>
+          </div>
+          <div class="metric">
+            <span id="metricAppealReady">0</span>
+            <small>appeal ready</small>
+          </div>
+          <div class="metric">
+            <span id="metricSubmitted">0</span>
+            <small>submitted</small>
+          </div>
+          <div class="metric">
+            <span id="metricDueWeek">0</span>
+            <small>due this week</small>
+          </div>
+        </section>
+
+        <section class="app-view active" data-view-panel="dashboard" aria-label="Dashboard">
+          <div class="dashboard-grid">
+            <section class="panel dashboard-panel">
+              <div class="panel-heading">
+                <h2>Work Queue</h2>
+                <button class="secondary-button small-button" type="button" data-jump-view="cases">New case</button>
+              </div>
+              <div class="chart-grid" id="statusChart"></div>
+            </section>
+
+            <section class="panel dashboard-panel">
+              <div class="panel-heading">
+                <h2>Payer Mix</h2>
+                <span class="panel-note">Saved cases</span>
+              </div>
+              <div class="chart-grid" id="payerChart"></div>
+            </section>
+
+            <section class="panel dashboard-panel wide-panel">
+              <div class="panel-heading">
+                <h2>Priority Watchlist</h2>
+                <span class="panel-note" id="dashboardUpdated">Waiting for cases</span>
+              </div>
+              <div class="watchlist" id="priorityWatchlist"></div>
+            </section>
+
+            <section class="panel dashboard-panel wide-panel">
+              <div class="panel-heading">
+                <h2>My Assigned Cases</h2>
+                <span class="panel-note" id="assignedCount">0 cases</span>
+              </div>
+              <div class="watchlist" id="assignedCases"></div>
+            </section>
+
+            <section class="panel dashboard-panel wide-panel">
+              <div class="panel-heading">
+                <h2>Case Queue</h2>
+                <span class="panel-note" id="queueCount">0 cases</span>
+              </div>
+              <div class="queue-filters" aria-label="Case queue filters">
+                <input id="queueSearch" type="search" placeholder="Search account, payer, owner, company" />
+                <select id="queueStatus">
+                  <option value="">All statuses</option>
+                  <option>New</option>
+                  <option>In review</option>
+                  <option>Need records</option>
+                  <option>Ready to submit</option>
+                  <option>Submitted</option>
+                  <option>Denied closed</option>
+                  <option>Paid</option>
+                </select>
+                <select id="queuePriority">
+                  <option value="">All priorities</option>
+                  <option>Normal</option>
+                  <option>Medium</option>
+                  <option>High</option>
+                  <option>Urgent</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Case</th>
+                      <th>Status</th>
+                      <th>Owner</th>
+                      <th>Priority</th>
+                      <th>Due</th>
+                    </tr>
+                  </thead>
+                  <tbody id="caseQueue"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel dashboard-panel wide-panel">
+              <div class="panel-heading">
+                <h2>Audit Trail</h2>
+                <span class="panel-note" id="auditCount">0 events</span>
+              </div>
+              <div class="request-list" id="auditTrail"></div>
+            </section>
+
+            <section class="panel dashboard-panel wide-panel">
+              <div class="panel-heading">
+                <h2>Notifications</h2>
+                <span class="panel-note" id="notificationCount">0 alerts</span>
+              </div>
+              <div class="request-list" id="notificationsList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="app-view" data-view-panel="cases" aria-label="Medical billing assistant">
+        <section class="review-grid" aria-label="Medical billing assistant">
+          <form class="panel intake-panel" id="billingForm">
+            <div class="panel-heading">
+              <h2>Case Intake</h2>
+              <div class="icon-actions">
+                <button class="icon-button" type="button" id="loadSample" aria-label="Load sample case" title="Load sample case">
+                  R
+                </button>
+                <button class="icon-button" type="button" id="saveCase" aria-label="Save case" title="Save case">
+                  S
+                </button>
+              </div>
+            </div>
+
+            <label>
+              Review type
+              <select id="reviewType" name="reviewType">
+                <option value="denial">Denial review</option>
+                <option value="claim">Claim scrub</option>
+                <option value="appeal">Appeal draft</option>
+                <option value="coding">Coding audit</option>
+                <option value="auth">Prior authorization</option>
+                <option value="eligibility">Eligibility and benefits</option>
+                <option value="payment">Payment posting</option>
+                <option value="underpayment">Underpayment review</option>
+                <option value="patient">Patient billing</option>
+                <option value="credentialing">Credentialing</option>
+              </select>
+            </label>
+
+            <div class="field-row">
+              <label>
+                Work status
+                <select id="workStatus" name="workStatus">
+                  <option>New</option>
+                  <option>In review</option>
+                  <option>Need records</option>
+                  <option>Ready to submit</option>
+                  <option>Submitted</option>
+                  <option>Denied closed</option>
+                  <option>Paid</option>
+                </select>
+              </label>
+              <label>
+                Owner
+                <input id="owner" name="owner" type="text" placeholder="Billing specialist" />
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label>
+                Company
+                <input id="company" name="company" type="text" placeholder="Clinic, client, or department" />
+              </label>
+              <label>
+                Assigned to
+                <select id="assignedTo" name="assignedTo">
+                  <option value="">Unassigned</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label>
+                Priority
+                <select id="priority" name="priority">
+                  <option>Normal</option>
+                  <option>Medium</option>
+                  <option>High</option>
+                  <option>Urgent</option>
+                </select>
+              </label>
+              <label>
+                Due date
+                <input id="dueDate" name="dueDate" type="date" />
+              </label>
+            </div>
+
+            <div class="import-box">
+              <div class="line-items-heading">
+                <h3>Paste EOB or Claim Text</h3>
+                <button class="secondary-button small-button" type="button" id="extractText">Extract fields</button>
+              </div>
+              <textarea id="rawDocument" name="rawDocument" rows="5" placeholder="Paste EOB, ERA, denial letter, or claim text. The prototype will extract common fields."></textarea>
+            </div>
+
+            <div class="field-row">
+              <label>
+                Account number
+                <input id="accountNumber" name="accountNumber" type="text" placeholder="MRN or claim ID" />
+              </label>
+              <label>
+                Date of service
+                <input id="serviceDate" name="serviceDate" type="date" />
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label>
+                Payer
+                <input id="payer" name="payer" type="text" placeholder="Aetna, Medicare, BCBS..." />
+              </label>
+              <label>
+                Claim amount
+                <input id="claimAmount" name="claimAmount" type="number" min="0" step="0.01" placeholder="485.00" />
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label>
+                Place of service
+                <select id="placeOfService" name="placeOfService">
+                  <option value="">Select</option>
+                  <option>Office</option>
+                  <option>Outpatient hospital</option>
+                  <option>Inpatient hospital</option>
+                  <option>Telehealth</option>
+                  <option>Emergency room</option>
+                </select>
+              </label>
+              <label>
+                Filing deadline
+                <input id="filingDeadline" name="filingDeadline" type="date" />
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label>
+                CPT / HCPCS
+                <input id="procedureCodes" name="procedureCodes" type="text" placeholder="99214, 93000, J1100" />
+              </label>
+              <label>
+                ICD-10
+                <input id="diagnosisCodes" name="diagnosisCodes" type="text" placeholder="E11.9, I10, M54.50" />
+              </label>
+            </div>
+
+            <div class="line-items">
+              <div class="line-items-heading">
+                <h3>Service Lines</h3>
+                <button class="secondary-button small-button" type="button" id="addLineItem">Add line</button>
+              </div>
+              <div class="line-item-row line-item-header" aria-hidden="true">
+                <span>CPT</span>
+                <span>Modifier</span>
+                <span>Units</span>
+                <span>Charge</span>
+                <span></span>
+              </div>
+              <div id="lineItems"></div>
+            </div>
+
+            <label>
+              Denial reason or payer message
+              <textarea id="denialReason" name="denialReason" rows="4" placeholder="CO-16: Claim/service lacks information or has submission/billing error..."></textarea>
+            </label>
+
+            <label>
+              Clinical or billing notes
+              <textarea id="caseNotes" name="caseNotes" rows="8" placeholder="Paste chart note excerpt, claim details, EOB text, or billing team notes."></textarea>
+            </label>
+
+            <div class="actions">
+              <button class="primary-button" type="submit">Analyze Case</button>
+              <button class="secondary-button" type="reset">Clear</button>
+            </div>
+          </form>
+
+          <section class="results-panel" aria-live="polite">
+            <div class="result-summary">
+              <div>
+                <p class="eyebrow">Assessment</p>
+                <h2 id="resultTitle">Ready for review</h2>
+                <div class="case-route" id="caseRoute">No route assigned</div>
+              </div>
+              <div class="risk-meter" aria-label="Risk score">
+                <span id="riskScore">--</span>
+                <small>risk</small>
+              </div>
+            </div>
+
+            <div class="result-tabs" role="tablist" aria-label="Result sections">
+              <button class="tab active" type="button" data-tab="findings">Findings</button>
+              <button class="tab" type="button" data-tab="framework">Framework</button>
+              <button class="tab" type="button" data-tab="actions">Actions</button>
+              <button class="tab" type="button" data-tab="checklist">Checklist</button>
+              <button class="tab" type="button" data-tab="disposition">Disposition</button>
+              <button class="tab" type="button" data-tab="comments">Comments</button>
+              <button class="tab" type="button" data-tab="documents">Documents</button>
+              <button class="tab" type="button" data-tab="appeal">Appeal</button>
+              <button class="tab" type="button" data-tab="prompt">AI Prompt</button>
+            </div>
+
+            <div class="tab-page active" id="findings">
+              <div class="empty-state" id="emptyState">
+                <strong>No case analyzed yet.</strong>
+                <p>Enter claim details or load the sample case to generate billing review findings.</p>
+              </div>
+              <div class="findings-list" id="findingsList"></div>
+            </div>
+
+            <div class="tab-page" id="framework">
+              <div class="framework-summary" id="frameworkSummary">
+                Analyze a case to build the billing understanding framework.
+              </div>
+              <div class="framework-grid" id="frameworkGrid"></div>
+              <div class="concept-map" id="conceptMap"></div>
+            </div>
+
+            <div class="tab-page" id="actions">
+              <ol class="action-list" id="actionList"></ol>
+            </div>
+
+            <div class="tab-page" id="checklist">
+              <div class="checklist" id="checklist"></div>
+            </div>
+
+            <div class="tab-page" id="disposition">
+              <div class="decision-grid">
+                <label>
+                  Final decision
+                  <select id="caseDecision">
+                    <option value="submit">Submit corrected claim</option>
+                    <option value="appeal">Submit appeal</option>
+                    <option value="hold">Hold for missing information</option>
+                    <option value="deny">Close as denied</option>
+                    <option value="paid">Mark paid</option>
+                  </select>
+                </label>
+                <label>
+                  Submission method
+                  <select id="submissionMethod">
+                    <option>Clearinghouse</option>
+                    <option>Payer portal</option>
+                    <option>Fax</option>
+                    <option>Mail</option>
+                    <option>Phone follow-up</option>
+                    <option>Internal closure</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="decision-grid">
+                <label>
+                  Reason code
+                  <input id="decisionReason" type="text" placeholder="CO-16, missing records, timely filing..." />
+                </label>
+                <label>
+                  Follow-up date
+                  <input id="followUpDate" type="date" />
+                </label>
+              </div>
+
+              <label>
+                Disposition notes
+                <textarea id="dispositionNotes" rows="5" placeholder="Document payer portal confirmation, appeal packet details, denial closure reason, or missing information request."></textarea>
+              </label>
+
+              <div class="decision-actions">
+                <button class="primary-button" type="button" id="applyDecision">Apply decision</button>
+                <button class="secondary-button" type="button" id="submitCase">Submit case</button>
+                <button class="secondary-button danger-button" type="button" id="denyCase">Close denied</button>
+                <button class="secondary-button" type="button" id="copyPacket">Copy packet</button>
+              </div>
+
+              <div class="submission-box">
+                <h3>Submission Packet</h3>
+                <textarea class="appeal-box compact-box" id="submissionPacket" rows="12">Analyze a case, then apply a decision to create a submission packet.</textarea>
+              </div>
+
+              <div class="timeline" id="caseTimeline" aria-label="Case timeline">
+                <div class="timeline-empty">No timeline activity yet.</div>
+              </div>
+            </div>
+
+            <div class="tab-page" id="comments">
+              <div class="comment-layout">
+                <form class="inline-form" id="commentForm">
+                  <label>
+                    Internal comment
+                    <textarea id="commentText" rows="5" placeholder="Add manager note, coder question, missing records request, or follow-up detail."></textarea>
+                  </label>
+                  <button class="primary-button" type="submit">Add comment</button>
+                </form>
+                <div class="request-list" id="commentsList"></div>
+              </div>
+            </div>
+
+            <div class="tab-page" id="documents">
+              <form class="inline-form" id="documentForm">
+                <div class="phi-warning" role="note">
+                  Documents can contain PHI. Upload only files needed for billing review and verify the case before attaching.
+                </div>
+                <div class="field-row">
+                  <label>
+                    Document type
+                    <select id="documentType">
+                      <option>EOB</option>
+                      <option>Denial letter</option>
+                      <option>Chart note</option>
+                      <option>Authorization proof</option>
+                      <option>Appeal packet</option>
+                      <option>Other</option>
+                    </select>
+                  </label>
+                  <label>
+                    File
+                    <input id="documentFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,application/pdf,image/png,image/jpeg,text/plain,text/csv" />
+                  </label>
+                </div>
+                <label>
+                  Notes
+                  <input id="documentNotes" type="text" placeholder="Optional document note" />
+                </label>
+                <button class="primary-button" type="submit">Attach document</button>
+                <progress class="upload-progress" id="uploadProgress" value="0" max="100" hidden></progress>
+                <p class="form-message" id="documentMessage" role="status"></p>
+              </form>
+              <div class="request-list" id="documentsList"></div>
+            </div>
+
+            <div class="tab-page" id="appeal">
+              <div class="appeal-toolbar">
+                <button class="secondary-button small-button" type="button" id="exportCase">Export JSON</button>
+                <button class="secondary-button small-button" type="button" id="printCase">Print</button>
+                <button class="secondary-button small-button" type="button" id="copyAppeal">Copy appeal</button>
+              </div>
+              <textarea class="appeal-box" id="appealDraft" rows="18">
+                Run an analysis to create a payer-ready appeal draft.
+              </textarea>
+            </div>
+
+            <div class="tab-page" id="prompt">
+              <div class="appeal-toolbar">
+                <button class="secondary-button small-button" type="button" id="copyPrompt">Copy prompt</button>
+              </div>
+              <textarea class="appeal-box" id="aiPrompt" rows="18">
+                Run an analysis to generate a structured prompt for an AI billing reviewer.
+              </textarea>
+            </div>
+          </section>
+        </section>
+        </section>
+
+        <section class="app-view" data-view-panel="caseSearch" aria-label="Case search">
+          <section class="panel dashboard-panel">
+            <div class="panel-heading">
+              <h2>Case Search</h2>
+              <span class="panel-note" id="caseSearchCount">0 cases</span>
+            </div>
+            <div class="queue-filters">
+              <input id="caseSearchInput" type="search" placeholder="Search account, payer, company, owner, route" />
+              <select id="caseSearchStatus">
+                <option value="">All statuses</option>
+                <option>New</option>
+                <option>In review</option>
+                <option>Need records</option>
+                <option>Ready to submit</option>
+                <option>Submitted</option>
+                <option>Denied closed</option>
+                <option>Paid</option>
+              </select>
+              <select id="caseSearchPriority">
+                <option value="">All priorities</option>
+                <option>Normal</option>
+                <option>Medium</option>
+                <option>High</option>
+                <option>Urgent</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Case</th>
+                    <th>Payer</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Owner</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="caseSearchTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="app-view" data-view-panel="users" aria-label="User management">
+          <div class="admin-grid">
+            <form class="panel admin-panel" id="userForm">
+              <div class="panel-heading">
+                <h2>User Management</h2>
+                <span class="panel-note">Roles and teams</span>
+              </div>
+              <label>
+                Name
+                <input id="userName" name="name" type="text" required placeholder="Billing manager" />
+              </label>
+              <label>
+                Email
+                <input id="userEmail" name="email" type="email" required placeholder="user@example.com" />
+              </label>
+              <div class="field-row">
+                <label>
+                  Role
+                  <select id="userRole" name="role">
+                    <option>Admin</option>
+                    <option>Manager</option>
+                    <option>Billing User</option>
+                    <option>Auditor</option>
+                  </select>
+                </label>
+                <label>
+                  Status
+                  <select id="userStatus" name="status">
+                    <option>Active</option>
+                    <option>Invited</option>
+                    <option>Suspended</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Team
+                <input id="userTeam" name="team" type="text" placeholder="Denials, coding, eligibility" />
+              </label>
+              <label>
+                Company
+                <input id="userCompany" name="company" type="text" placeholder="Corporate, client, or region" />
+              </label>
+              <label>
+                Temporary password
+                <input id="userPassword" name="password" type="password" placeholder="Leave blank to keep existing" />
+              </label>
+              <label>
+                Admin reset password
+                <input id="resetPassword" name="resetPassword" type="password" placeholder="Optional: set temporary password" />
+              </label>
+              <div class="actions">
+                <button class="primary-button" type="submit">Save user</button>
+                <button class="secondary-button" type="reset">Clear</button>
+              </div>
+              <p class="form-message" id="userMessage" role="status"></p>
+            </form>
+
+            <section class="panel admin-panel">
+              <div class="panel-heading">
+                <h2>Team Directory</h2>
+                <span class="panel-note" id="userCount">0 users</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Role</th>
+                      <th>Team / Company</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="app-view" data-view-panel="companies" aria-label="Company management">
+          <div class="admin-grid">
+            <form class="panel admin-panel" id="companyForm">
+              <div class="panel-heading">
+                <h2>Company Management</h2>
+                <span class="panel-note">Clients and departments</span>
+              </div>
+              <label>
+                Company name
+                <input id="companyName" name="name" type="text" required placeholder="Corporate, clinic, client" />
+              </label>
+              <div class="field-row">
+                <label>
+                  Contact person
+                  <input id="companyContact" name="contact" type="text" placeholder="Operations lead" />
+                </label>
+                <label>
+                  Email
+                  <input id="companyEmail" name="email" type="email" placeholder="contact@example.com" />
+                </label>
+              </div>
+              <div class="field-row">
+                <label>
+                  Phone
+                  <input id="companyPhone" name="phone" type="tel" placeholder="555-0100" />
+                </label>
+                <label>
+                  Status
+                  <select id="companyStatus" name="status">
+                    <option>Active</option>
+                    <option>Onboarding</option>
+                    <option>Inactive</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Assigned team
+                <input id="companyTeam" name="team" type="text" placeholder="Denials, coding, eligibility" />
+              </label>
+              <div class="actions">
+                <button class="primary-button" type="submit">Save company</button>
+                <button class="secondary-button" type="reset">Clear</button>
+              </div>
+              <p class="form-message" id="companyMessage" role="status"></p>
+            </form>
+
+            <section class="panel admin-panel">
+              <div class="panel-heading">
+                <h2>Company Directory</h2>
+                <span class="panel-note" id="companyCount">0 companies</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Company</th>
+                      <th>Contact</th>
+                      <th>Team</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="companiesTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="app-view" data-view-panel="settings" aria-label="Settings">
+          <div class="admin-grid">
+            <form class="panel admin-panel" id="passwordForm">
+              <div class="panel-heading">
+                <h2>Profile Settings</h2>
+                <span class="panel-note" id="settingsUserLabel">Current user</span>
+              </div>
+              <div class="phi-warning" id="passwordGate" hidden>
+                Temporary password change required. Other workspace tools stay locked until this is complete.
+              </div>
+              <label>
+                Current password
+                <input id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password" />
+              </label>
+              <label>
+                New password
+                <input id="newPassword" name="newPassword" type="password" required autocomplete="new-password" />
+              </label>
+              <label>
+                Confirm new password
+                <input id="confirmPassword" name="confirmPassword" type="password" required autocomplete="new-password" />
+              </label>
+              <button class="primary-button" type="submit">Change password</button>
+              <p class="form-message" id="passwordMessage" role="status"></p>
+            </form>
+
+            <section class="panel admin-panel">
+              <div class="panel-heading">
+                <h2>Session</h2>
+                <span class="panel-note">12-hour secure token</span>
+              </div>
+              <p class="form-message">Use logout to revoke the current server-side session.</p>
+              <button class="secondary-button" type="button" id="settingsLogout">Logout</button>
+            </section>
+          </div>
+        </section>
+
+        <section class="app-view" data-view-panel="payerRules" aria-label="Payer rules">
+          <div class="admin-grid">
+            <form class="panel admin-panel" id="payerRuleForm">
+              <div class="panel-heading">
+                <h2>Payer Rules</h2>
+                <span class="panel-note">Appeals and filing</span>
+              </div>
+              <label>
+                Payer
+                <input id="payerRulePayer" name="payer" type="text" required placeholder="Aetna, Medicare, BCBS" />
+              </label>
+              <div class="field-row">
+                <label>
+                  Timely filing days
+                  <input id="payerRuleDays" name="timelyFilingDays" type="number" min="0" step="1" placeholder="90" />
+                </label>
+                <label>
+                  Appeal method
+                  <select id="payerRuleMethod" name="appealMethod">
+                    <option>Payer portal</option>
+                    <option>Clearinghouse</option>
+                    <option>Fax</option>
+                    <option>Mail</option>
+                    <option>Phone follow-up</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Portal URL
+                <input id="payerRulePortal" name="portalUrl" type="url" placeholder="https://payer.example.com" />
+              </label>
+              <label>
+                Required documents
+                <textarea id="payerRuleDocs" name="requiredDocuments" rows="4" placeholder="EOB, chart note, corrected claim, authorization proof"></textarea>
+              </label>
+              <label>
+                Denial codes
+                <input id="payerRuleCodes" name="denialCodes" type="text" placeholder="CO-16, CO-50, CO-197" />
+              </label>
+              <label>
+                Notes
+                <textarea id="payerRuleNotes" name="notes" rows="4" placeholder="Internal payer-specific guidance"></textarea>
+              </label>
+              <div class="actions">
+                <button class="primary-button" type="submit">Save rule</button>
+                <button class="secondary-button" type="reset">Clear</button>
+              </div>
+              <p class="form-message" id="payerRuleMessage" role="status"></p>
+            </form>
+
+            <section class="panel admin-panel">
+              <div class="panel-heading">
+                <h2>Rules Library</h2>
+                <span class="panel-note" id="payerRuleCount">0 rules</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Payer</th>
+                      <th>Filing</th>
+                      <th>Method</th>
+                      <th>Codes</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="payerRulesTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="app-view" data-view-panel="reports" aria-label="Reports">
+          <div class="dashboard-grid">
+            <section class="panel dashboard-panel">
+              <div class="panel-heading">
+                <h2>Status Report</h2>
+                <button class="secondary-button small-button" type="button" id="exportReport">Export CSV</button>
+              </div>
+              <div class="chart-grid" id="reportStatusChart"></div>
+            </section>
+            <section class="panel dashboard-panel">
+              <div class="panel-heading">
+                <h2>Revenue At Risk</h2>
+                <span class="panel-note" id="reportRiskValue">$0</span>
+              </div>
+              <div class="chart-grid" id="reportPayerChart"></div>
+            </section>
+            <section class="panel dashboard-panel wide-panel">
+              <div class="panel-heading">
+                <h2>User Workload</h2>
+                <span class="panel-note" id="reportCaseCount">0 cases</span>
+              </div>
+              <div class="chart-grid" id="reportUserChart"></div>
+            </section>
+            <section class="panel dashboard-panel wide-panel">
+              <div class="panel-heading">
+                <h2>Data Maintenance</h2>
+                <span class="panel-note">Admin tools</span>
+              </div>
+              <div class="phi-warning" role="note">
+                Exports and backups may include PHI, claim notes, audit events, user metadata, and document references.
+              </div>
+              <div class="decision-actions">
+                <button class="secondary-button" type="button" id="exportAllData">Export all data</button>
+                <button class="secondary-button" type="button" id="backupData">Create backup</button>
+                <button class="secondary-button danger-button" type="button" id="cleanupUploads">Clean orphan uploads</button>
+              </div>
+              <p class="form-message" id="maintenanceMessage" role="status"></p>
+            </section>
+          </div>
+        </section>
+
+        <section class="app-view" data-view-panel="help" aria-label="Help center">
+          <div class="help-grid">
+            <article class="panel help-card">
+              <h2>Denial Review Flow</h2>
+              <ol>
+                <li>Paste the EOB, claim text, denial letter, or note excerpt.</li>
+                <li>Extract fields, then verify payer, DOS, amount, codes, and deadline.</li>
+                <li>Run analysis and inspect findings, framework, checklist, and packet.</li>
+                <li>Apply a disposition only after a trained billing user confirms the evidence.</li>
+              </ol>
+            </article>
+            <article class="panel help-card">
+              <h2>Risk Score</h2>
+              <p>Risk rises when the case includes critical denial indicators, missing documentation, urgent filing timing, authorization gaps, or uncertain coding support.</p>
+            </article>
+            <article class="panel help-card">
+              <h2>Common Documents</h2>
+              <ul>
+                <li>Claim image or corrected claim form</li>
+                <li>Original EOB or ERA denial</li>
+                <li>Chart note, interpretation report, or procedure note</li>
+                <li>Authorization, referral, or payer call reference</li>
+              </ul>
+            </article>
+            <article class="panel help-card">
+              <h2>User Roles</h2>
+              <p>Admins manage setup, managers monitor queues and assignments, billing users work cases, and auditors review history without changing billing decisions.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="app-view" data-view-panel="contact" aria-label="Contact support">
+          <div class="contact-grid">
+            <form class="panel admin-panel" id="contactForm">
+              <div class="panel-heading">
+                <h2>Contact Support</h2>
+                <span class="panel-note">Saved locally</span>
+              </div>
+              <div class="field-row">
+                <label>
+                  Name
+                  <input id="contactName" name="name" type="text" required />
+                </label>
+                <label>
+                  Email
+                  <input id="contactEmail" name="email" type="email" required />
+                </label>
+              </div>
+              <div class="field-row">
+                <label>
+                  Issue type
+                  <select id="contactIssueType" name="issueType">
+                    <option>General question</option>
+                    <option>Case review help</option>
+                    <option>Technical issue</option>
+                    <option>Billing workflow request</option>
+                  </select>
+                </label>
+                <label>
+                  Case ID
+                  <input id="contactCaseId" name="caseId" type="text" placeholder="Optional" />
+                </label>
+              </div>
+              <label>
+                Message
+                <textarea id="contactMessage" name="message" rows="8" required placeholder="Tell the support team what happened or what you need."></textarea>
+              </label>
+              <div class="actions">
+                <button class="primary-button" type="submit">Send request</button>
+                <button class="secondary-button" type="reset">Clear</button>
+              </div>
+              <p class="form-message" id="contactMessageStatus" role="status"></p>
+            </form>
+
+            <section class="panel admin-panel">
+              <div class="panel-heading">
+                <h2>Recent Requests</h2>
+                <span class="panel-note" id="contactCount">0 open</span>
+              </div>
+              <div class="request-list" id="contactRequests"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

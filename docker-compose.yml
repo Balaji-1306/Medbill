@@ -1,0 +1,17 @@
+services:
+  medbill-ai:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /app/data
+      SQLITE_PATH: sqlite3
+    volumes:
+      - medbill-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  medbill-data:
